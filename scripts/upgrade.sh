@@ -153,7 +153,7 @@ if [ "$AVAILABLE" != "true" ]; then
   [ "$DRY_RUN" = true ] && tg "🔎 Deneme başarılı ✅
 Sunucu: $SERVER_NAME ($CUR_TYPE, $STATUS, $SRV_LOC)
 $TARGET_TYPE şu an $LOCATION'da MÜSAİT DEĞİL.
-Otomatik kontrol her 5 dakikada bir sürecek."
+Otomatik kontrol açıksa her 5 dakikada bir tekrar bakılacak."
   exit 0
 fi
 
