@@ -2,7 +2,7 @@ name: Hetzner sunucu yükseltme
 
 on:
   schedule:
-    - cron: "*/5 * * * *"   # her 5 dakikada bir (GitHub bazen geciktirebilir)
+    - cron: "*/5 * * * *"   # her 5 dakikada bir (GitHub zaman zaman geciktirebilir)
   workflow_dispatch:
     inputs:
       dry_run:
