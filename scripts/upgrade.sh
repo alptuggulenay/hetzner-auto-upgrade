@@ -13,6 +13,11 @@ WORKFLOW_FILE="${WORKFLOW_FILE:-upgrade.yml}"
 POLL="${POLL_SECONDS:-5}"
 UPGRADE_DISK="${UPGRADE_DISK:-false}"
 
+# Kopyala-yapıştırda gelen boşluk/satır sonlarını temizle.
+HCLOUD_TOKEN="$(tr -d '[:space:]' <<<"${HCLOUD_TOKEN:-}")"
+TELEGRAM_BOT_TOKEN="$(tr -d '[:space:]' <<<"${TELEGRAM_BOT_TOKEN:-}")"
+TELEGRAM_CHAT_ID="$(tr -d '[:space:]' <<<"${TELEGRAM_CHAT_ID:-}")"
+
 STAGE="kontrol"
 FAIL_MSG=""
 SERVER_ID=""
