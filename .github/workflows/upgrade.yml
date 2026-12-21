@@ -1,17 +1,17 @@
-name: Hetzner sunucu yükseltme
+name: Hetzner server upgrade
 
 on:
   schedule:
-    - cron: "*/5 * * * *"   # her 5 dakikada bir (GitHub zaman zaman geciktirebilir)
+    - cron: "*/5 * * * *"   # every 5 minutes (GitHub may delay scheduled runs)
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Deneme: sadece müsait mi diye bak, yükseltme YAPMA"
+        description: "Dry run: only check availability, do NOT upgrade"
         type: boolean
         default: true
 
 permissions:
-  actions: write   # başarılı olunca kendini durdurabilmesi için
+  actions: write   # lets the workflow disable itself when it is done
   contents: read
 
 concurrency:
@@ -20,26 +20,27 @@ concurrency:
 
 jobs:
   upgrade:
-    # Otomatik çalışma sadece AUTO_UPGRADE değişkeni "true" ise devreye girer.
-    # Elle başlatılan (deneme) çalıştırma her zaman çalışır.
+    # Scheduled runs only do anything once the AUTO_UPGRADE variable is "true".
+    # Manual runs (dry run by default) always run.
     if: github.event_name == 'workflow_dispatch' || vars.AUTO_UPGRADE == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
-      - name: Kontrol et ve gerekirse yükselt
+      - name: Check and upgrade if available
         env:
-          # --- Ayarlar ---
-          SERVER_NAME: cloudpanel
-          TARGET_TYPE: cx33
-          LOCATION: hel1
-          UPGRADE_DISK: "true"   # disk de büyür (40 GB -> 80 GB), sonra küçük tipe dönülemez
-          # --- Gizli bilgiler (GitHub Secrets) ---
+          # Settings: Settings > Secrets and variables > Actions > Variables
+          SERVER_NAME: ${{ vars.SERVER_NAME }}
+          TARGET_TYPE: ${{ vars.TARGET_TYPE }}
+          LOCATION: ${{ vars.LOCATION }}            # optional safety check
+          UPGRADE_DISK: ${{ vars.UPGRADE_DISK }}    # "true" = bigger disk, no way back to a smaller type
+          NOTIFY_LANG: ${{ vars.NOTIFY_LANG }}      # en (default) or tr
+          # Secrets: Settings > Secrets and variables > Actions > Secrets
           HCLOUD_TOKEN: ${{ secrets.HCLOUD_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          # --- Dahili ---
+          # Internal
           GH_TOKEN: ${{ github.token }}
           WORKFLOW_FILE: upgrade.yml
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}

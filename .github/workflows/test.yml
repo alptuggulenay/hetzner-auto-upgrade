@@ -1,4 +1,4 @@
-name: Test (sahte API ile)
+name: Tests (mock API)
 
 on:
   workflow_dispatch:
